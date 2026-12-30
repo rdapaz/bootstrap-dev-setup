@@ -3,7 +3,7 @@
     Windows bootstrap: WezTerm only (no Neovim).
 
 .DESCRIPTION
-    Installs WezTerm (and Git, used to fetch nothing here but handy) via winget,
+    Installs WezTerm via winget (or upgrades it to the latest stable release),
     copies the cross-platform WezTerm config into place, and downloads an anime
     background. Does NOT install or touch Neovim.
 
@@ -37,7 +37,8 @@ Write-Host "WezTerm Bootstrap (terminal only)" -ForegroundColor Magenta
 if (-not $SkipInstalls) {
     Write-Step "Installing WezTerm via winget"
     Assert-Winget
-    Install-WingetPkg 'wez.wezterm'
+    Install-WingetPkg 'wez.wezterm' -Latest
+    Update-SessionPath
 } else { Write-Step "Skipping installs (-SkipInstalls)" }
 
 $wez = Resolve-Exe 'wezterm' @("$env:ProgramFiles\WezTerm\wezterm.exe")
@@ -55,7 +56,8 @@ if (-not $NoBackground) { Get-AnimeBackground (Join-Path $ConfigDir 'wezterm\bac
 # 4. Verify ------------------------------------------------------------------
 Write-Step "Verifying"
 if ($wez) {
-    & $wez --config-file $wezDst show-keys *> $null
+    Write-Ok "$(Invoke-Native $wez --version)"
+    Invoke-Native $wez --config-file $wezDst show-keys | Out-Null
     if ($LASTEXITCODE -eq 0) { Write-Ok "WezTerm config parses cleanly" }
     else { Write-Warn2 "Run: wezterm --config-file `"$wezDst`" show-keys" }
 } else { Write-Warn2 "wezterm not found on PATH yet; restart the shell." }

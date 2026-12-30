@@ -94,9 +94,13 @@ SKIP_INSTALLS=1 NO_BACKGROUND=1 ./macos/bootstrap-full.sh
 | Git | `Git.Git` | `git` | clone configs |
 | ripgrep | `BurntSushi.ripgrep.MSVC` | `ripgrep` | Telescope grep |
 | C compiler | `BrechtSanders.WinLibs.POSIX.UCRT` | (Xcode CLT) | treesitter parsers |
+| tree-sitter CLI | `tree-sitter.tree-sitter-cli` | `tree-sitter-cli` | builds treesitter parsers |
 | Go | `GoLang.Go` | `go` | `gopls` |
 | Node.js | `OpenJS.NodeJS` | `node` | `pyright` |
 | Python | `Python.Python.3.14` | `python` | black/isort |
+
+> **WezTerm** and **Neovim** are upgraded to the latest **stable** release every
+> time you run a bootstrap script. The other tools are only installed if missing.
 
 > The **Comic Code Ligatures** font is commercial and must be installed
 > manually. Without it the config falls back to JetBrains Mono → Cascadia → Consolas.
@@ -110,6 +114,7 @@ bootstrap-dev-setup/
 ├── README.md
 ├── config/                     # the actual configs (single source of truth)
 │   ├── wezterm/wezterm.lua      # cross-platform WezTerm config
+│   ├── nvim/install-parsers.lua  # builds treesitter parsers (run by bootstrap)
 │   └── nvim/lua/                # NvChad overrides
 │       ├── chadrc.lua           #   theme = catppuccin
 │       ├── configs/lspconfig.lua#   pyright / lua_ls / gopls

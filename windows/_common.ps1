@@ -22,13 +22,43 @@ function Backup-IfExists {
     }
 }
 
+# Run a native program and return its output (stdout + stderr) as strings.
+# Windows PowerShell 5.1 turns redirected stderr into a terminating error when
+# $ErrorActionPreference is 'Stop', so relax it for the call. Check $LASTEXITCODE.
+function Invoke-Native {
+    $ErrorActionPreference = 'Continue'
+    $exe, $rest = $args
+    & $exe @rest 2>&1 | ForEach-Object { "$_" }
+}
+
+# Install a package if it is missing. With -Latest, also upgrade it when an
+# older version is already installed.
 function Install-WingetPkg {
-    param([string]$Id)
-    $installed = winget list --id $Id -e 2>$null | Select-String $Id
-    if ($installed) { Write-Ok "$Id already installed"; return }
-    Write-Host "    Installing $Id ..." -ForegroundColor DarkGray
-    winget install --id $Id -e --accept-source-agreements --accept-package-agreements --silent | Out-Null
-    Write-Ok "$Id installed"
+    param([string]$Id, [switch]$Latest)
+    $noUpgrade = -1978335189   # 0x8A15002B: no applicable upgrade found
+    $common = @('--id', $Id, '-e', '--source', 'winget', '--accept-source-agreements')
+    $found = Invoke-Native winget list @common | Select-String -SimpleMatch $Id
+    if ($found -and -not $Latest) { Write-Ok "$Id already installed"; return }
+
+    $verb = if ($found) { 'upgrade' } else { 'install' }
+    Write-Host "    winget $verb $Id ..." -ForegroundColor DarkGray
+    $out = Invoke-Native winget $verb @common --accept-package-agreements --silent
+    $code = $LASTEXITCODE
+    if ($code -eq 0) { Write-Ok "$Id $verb complete" }
+    elseif ($code -eq $noUpgrade) { Write-Ok "$Id is already the latest version" }
+    else {
+        $out | Where-Object { $_ -match '[A-Za-z]{3}' } | Select-Object -Last 5 | ForEach-Object { Write-Warn2 $_ }
+        if (-not $found) { throw "winget install $Id failed (exit code $code)" }
+        Write-Warn2 "$Id upgrade failed (exit code $code); keeping the installed version. Close it and re-run."
+    }
+}
+
+# Pick up PATH changes made by installers without restarting the shell.
+function Update-SessionPath {
+    $parts = @([Environment]::GetEnvironmentVariable('Path', 'Machine'),
+               [Environment]::GetEnvironmentVariable('Path', 'User'),
+               $env:PATH) -join ';' -split ';'
+    $env:PATH = ($parts | Where-Object { $_ } | Select-Object -Unique) -join ';'
 }
 
 function Resolve-Exe {

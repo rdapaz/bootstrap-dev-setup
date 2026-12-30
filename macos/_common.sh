@@ -25,9 +25,15 @@ brew_install() {       # brew_install <formula>
   printf "    installing %s ...\n" "$1"; brew install "$1" >/dev/null; ok "$1 installed"
 }
 
-brew_install_cask() {  # brew_install_cask <cask>
-  if brew list --cask "$1" >/dev/null 2>&1; then ok "$1 already installed"; return; fi
-  printf "    installing %s ...\n" "$1"; brew install --cask "$1" >/dev/null; ok "$1 installed"
+# Install the package, or upgrade it when an older version is already installed.
+brew_latest() {        # brew_latest <--formula|--cask> <name>
+  if brew list "$1" "$2" >/dev/null 2>&1; then
+    printf "    upgrading %s if outdated ...\n" "$2"
+    if brew upgrade "$1" "$2" >/dev/null; then ok "$2 is the latest version"
+    else warn "$2 upgrade failed; keeping the installed version"; fi
+  else
+    printf "    installing %s ...\n" "$2"; brew install "$1" "$2" >/dev/null; ok "$2 installed"
+  fi
 }
 
 backup_if_exists() {   # backup_if_exists <path>

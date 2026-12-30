@@ -23,7 +23,8 @@ printf '\033[0;35mWezTerm Bootstrap (terminal only) — macOS\033[0m\n'
 if [ "${SKIP_INSTALLS:-0}" != "1" ]; then
   step "Installing WezTerm via Homebrew"
   assert_brew
-  brew_install_cask wezterm
+  brew update >/dev/null || warn "brew update failed; versions may be stale"
+  brew_latest --cask wezterm
 else
   step "Skipping installs (SKIP_INSTALLS=1)"
 fi

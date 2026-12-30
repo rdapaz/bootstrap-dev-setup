@@ -57,6 +57,7 @@ shell after installing).
 | Neovim | `Neovim.Neovim` | the editor (0.10+ required for NvChad) |
 | ripgrep | `BurntSushi.ripgrep.MSVC` | Telescope live-grep |
 | A C compiler (gcc) | `BrechtSanders.WinLibs.POSIX.UCRT` | compiles treesitter parsers |
+| tree-sitter CLI | `tree-sitter.tree-sitter-cli` | builds treesitter parsers |
 | Go | `GoLang.Go` | required by `gopls` |
 | Node.js | `OpenJS.NodeJS` | required by `pyright` |
 | Python | `Python.Python.3.14` | required by `black`/`isort`/pyright runtime |
@@ -69,6 +70,7 @@ winget install --id Git.Git -e
 winget install --id Neovim.Neovim -e
 winget install --id BurntSushi.ripgrep.MSVC -e
 winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e
+winget install --id tree-sitter.tree-sitter-cli -e
 winget install --id GoLang.Go -e
 winget install --id OpenJS.NodeJS -e
 winget install --id Python.Python.3.14 -e

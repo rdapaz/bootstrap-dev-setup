@@ -24,8 +24,10 @@ printf '\033[0;35mFull Dev Environment Bootstrap (WezTerm + Neovim) — macOS\03
 if [ "${SKIP_INSTALLS:-0}" != "1" ]; then
   step "Installing packages via Homebrew"
   assert_brew
-  brew_install_cask wezterm
-  for f in neovim git ripgrep go node python; do brew_install "$f"; done
+  brew update >/dev/null || warn "brew update failed; versions may be stale"
+  brew_latest --cask wezterm
+  brew_latest --formula neovim
+  for f in git ripgrep tree-sitter-cli go node python; do brew_install "$f"; done
 else
   step "Skipping installs (SKIP_INSTALLS=1)"
 fi
@@ -63,6 +65,10 @@ ok "Config files applied"
 step "Syncing plugins (lazy.nvim)"
 "$NVIM_BIN" --headless "+Lazy! sync" +qa >/dev/null 2>&1 || true
 ok "Plugins synced"
+
+step "Building treesitter parsers"
+if out="$("$NVIM_BIN" --headless "+luafile $CONFIG_DIR/nvim/install-parsers.lua" 2>&1)"; then ok "Parsers built"
+else printf '%s\n' "$out" | tail -5; warn "Some parsers failed to build. Open nvim and run :TSInstallAll to retry."; fi
 
 step "Installing LSP servers & formatters (Mason)"
 "$NVIM_BIN" --headless "+MasonInstall lua-language-server pyright gopls stylua black isort gofumpt goimports" +qa >/dev/null 2>&1 || true
